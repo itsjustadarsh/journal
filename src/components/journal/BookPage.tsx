@@ -12,10 +12,11 @@ interface Props {
   day: number;
   isRightPage: boolean;
   pageNumber: number;
+  onChanged?: () => void;
 }
 
-export default function BookPage({ year, month, day, isRightPage, pageNumber }: Props) {
-  const { entry, save, clear } = useJournalEntry(year, month, day);
+export default function BookPage({ year, month, day, isRightPage, pageNumber, onChanged }: Props) {
+  const { entry, save, clear } = useJournalEntry(year, month, day, onChanged);
   const [content, setContent] = useState('');
   const [mood, setMood] = useState<JournalEntry['mood']>();
   const [showMoods, setShowMoods] = useState(false);

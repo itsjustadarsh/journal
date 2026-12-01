@@ -1,84 +1,111 @@
 import { useState, useCallback, useMemo } from 'react';
-import { getDaysInMonthCount } from '../lib/dates';
+import type { JournalEntry } from '../types';
 
 interface PageDate {
   month: number;
   day: number;
 }
 
-export function usePageNavigation(year: number, initialMonth?: number, initialDay?: number) {
-  const today = new Date();
-  const defaultMonth = initialMonth || (year === today.getFullYear() ? today.getMonth() + 1 : 1);
-  const defaultDay = initialDay || (year === today.getFullYear() ? today.getDate() : 1);
+export function usePageNavigation(
+  year: number,
+  entries: Map<string, JournalEntry>,
+  initialMonth?: number,
+  initialDay?: number,
+) {
+  // Build pages list from entries only, sorted chronologically
+  const pages = useMemo(() => {
+    const list: PageDate[] = [];
+    entries.forEach((e) => {
+      if (e.year === year && e.content.trim()) {
+        list.push({ month: e.month, day: e.day });
+      }
+    });
+    list.sort((a, b) => {
+      if (a.month !== b.month) return a.month - b.month;
+      return a.day - b.day;
+    });
+    return list;
+  }, [entries, year]);
 
-  const [currentMonth, setCurrentMonth] = useState(defaultMonth);
-  const [currentDay, setCurrentDay] = useState(defaultDay);
+  // Default to the last written page, or the initial date if provided
+  const defaultIndex = useMemo(() => {
+    if (initialMonth && initialDay) {
+      const idx = pages.findIndex((p) => p.month === initialMonth && p.day === initialDay);
+      if (idx >= 0) return idx;
+    }
+    // Default to last page (most recent entry)
+    return Math.max(0, pages.length - 1);
+  }, [pages, initialMonth, initialDay]);
+
+  const [currentIndex, setCurrentIndex] = useState(defaultIndex);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
 
-  const allPages = useMemo(() => {
-    const pages: PageDate[] = [];
-    for (let m = 1; m <= 12; m++) {
-      const days = getDaysInMonthCount(year, m);
-      for (let d = 1; d <= days; d++) {
-        pages.push({ month: m, day: d });
-      }
-    }
-    return pages;
-  }, [year]);
+  const current = pages[currentIndex] || null;
+  const currentMonth = current?.month ?? (initialMonth || new Date().getMonth() + 1);
+  const currentDay = current?.day ?? (initialDay || new Date().getDate());
 
-  const currentIndex = useMemo(() => {
-    return allPages.findIndex((p) => p.month === currentMonth && p.day === currentDay);
-  }, [allPages, currentMonth, currentDay]);
+  const prevPageData = currentIndex > 0 ? pages[currentIndex - 1] : null;
+  const hasNext = currentIndex < pages.length - 1;
+  const hasPrev = currentIndex > 0;
 
   const nextPage = useCallback(() => {
-    const next = currentIndex + 1;
-    if (next < allPages.length) {
+    if (currentIndex < pages.length - 1) {
       setDirection('forward');
-      setCurrentMonth(allPages[next].month);
-      setCurrentDay(allPages[next].day);
+      setCurrentIndex(currentIndex + 1);
     }
-  }, [currentIndex, allPages]);
+  }, [currentIndex, pages.length]);
 
   const prevPage = useCallback(() => {
-    const prev = currentIndex - 1;
-    if (prev >= 0) {
+    if (currentIndex > 0) {
       setDirection('backward');
-      setCurrentMonth(allPages[prev].month);
-      setCurrentDay(allPages[prev].day);
+      setCurrentIndex(currentIndex - 1);
     }
-  }, [currentIndex, allPages]);
+  }, [currentIndex]);
 
   const goToDate = useCallback((month: number, day: number) => {
-    const target = allPages.findIndex((p) => p.month === month && p.day === day);
-    if (target >= 0) {
-      setDirection(target > currentIndex ? 'forward' : 'backward');
-      setCurrentMonth(month);
-      setCurrentDay(day);
+    const idx = pages.findIndex((p) => p.month === month && p.day === day);
+    if (idx >= 0) {
+      setDirection(idx > currentIndex ? 'forward' : 'backward');
+      setCurrentIndex(idx);
     }
-  }, [allPages, currentIndex]);
+  }, [pages, currentIndex]);
 
   const goToMonth = useCallback((month: number) => {
-    setDirection(month > currentMonth ? 'forward' : 'backward');
-    setCurrentMonth(month);
-    setCurrentDay(1);
-  }, [currentMonth]);
+    // Find first entry in that month
+    const idx = pages.findIndex((p) => p.month === month);
+    if (idx >= 0) {
+      setDirection(idx > currentIndex ? 'forward' : 'backward');
+      setCurrentIndex(idx);
+    }
+  }, [pages, currentIndex]);
 
-  const prevDate = currentIndex > 0 ? allPages[currentIndex - 1] : null;
-  const hasNext = currentIndex < allPages.length - 1;
-  const hasPrev = currentIndex > 0;
+  // After a new entry is saved, jump to it
+  const goToLatest = useCallback(() => {
+    setCurrentIndex(Math.max(0, pages.length - 1));
+    setDirection('forward');
+  }, [pages.length]);
+
+  const monthsWithEntries = useMemo(() => {
+    const set = new Set<number>();
+    pages.forEach((p) => set.add(p.month));
+    return set;
+  }, [pages]);
 
   return {
     currentMonth,
     currentDay,
-    prevDate,
+    prevDate: prevPageData,
     direction,
     hasNext,
     hasPrev,
+    hasPages: pages.length > 0,
     nextPage,
     prevPage,
     goToDate,
     goToMonth,
+    goToLatest,
     currentIndex,
-    totalPages: allPages.length,
+    totalPages: pages.length,
+    monthsWithEntries,
   };
 }

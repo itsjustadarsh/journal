@@ -29,19 +29,25 @@ export function useJournalEntriesForYear(year: number) {
   const [entries, setEntries] = useState<Map<string, JournalEntry>>(new Map());
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    getEntriesForYear(year).then((list) => {
-      const map = new Map<string, JournalEntry>();
-      list.forEach((e) => map.set(e.id, e));
-      setEntries(map);
-      setLoading(false);
-    });
+  const refresh = useCallback(async () => {
+    const list = await getEntriesForYear(year);
+    const map = new Map<string, JournalEntry>();
+    list.forEach((e) => map.set(e.id, e));
+    setEntries(map);
+    setLoading(false);
   }, [year]);
 
-  return { entries, loading };
+  useEffect(() => { refresh(); }, [refresh]);
+
+  return { entries, loading, refresh };
 }
 
-export function useJournalEntry(year: number, month: number, day: number) {
+export function useJournalEntry(
+  year: number,
+  month: number,
+  day: number,
+  onChanged?: () => void,
+) {
   const id = dateId(year, month, day);
   const [entry, setEntry] = useState<JournalEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,14 +66,16 @@ export function useJournalEntry(year: number, month: number, day: number) {
       : { id, year, month, day, content, mood, createdAt: now, updatedAt: now };
     await saveJournalEntry(updated);
     setEntry(updated);
-  }, [entry, id, year, month, day]);
+    onChanged?.();
+  }, [entry, id, year, month, day, onChanged]);
 
   const clear = useCallback(async () => {
     if (entry) {
       await deleteJournalEntry(id);
       setEntry(null);
+      onChanged?.();
     }
-  }, [entry, id]);
+  }, [entry, id, onChanged]);
 
   return { entry, loading, save, clear };
 }
