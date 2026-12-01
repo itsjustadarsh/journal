@@ -87,6 +87,8 @@ export default function AddNoteModal({ open, onClose, onAdd }: Props) {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="What made you happy today?"
+                spellCheck={false}
+                autoCorrect="off"
                 className="w-full h-28 bg-transparent text-text-primary font-handwriting text-lg resize-none outline-none placeholder:text-text-secondary/40"
                 autoFocus
               />

@@ -159,6 +159,8 @@ export default function BookPage({ year, month, day, isRightPage, pageNumber }: 
           onChange={handleChange}
           onFocus={() => setConfirmClear(false)}
           placeholder="Write your thoughts..."
+          spellCheck={false}
+          autoCorrect="off"
           className="w-full h-full bg-transparent text-ink font-handwriting text-lg leading-7 resize-none outline-none placeholder:text-ink/20"
         />
       </div>
