@@ -39,7 +39,7 @@ export default function PiggyBank() {
       className="flex-1 flex flex-col items-center px-4 md:px-8"
     >
       {/* Header row */}
-      <div className="w-full max-w-lg flex items-center justify-between mb-6">
+      <div className="w-full max-w-lg flex items-center justify-between mb-8">
         <motion.button
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
@@ -53,12 +53,12 @@ export default function PiggyBank() {
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="font-serif text-lg gold-text tracking-widest"
+          className="font-serif text-xl gold-text tracking-widest"
         >
           {year}
         </motion.h1>
 
-        <span className="text-text-secondary/40 text-xs font-serif">
+        <span className="text-text-secondary/35 text-xs font-serif">
           {notes.length} notes
         </span>
       </div>
@@ -71,16 +71,19 @@ export default function PiggyBank() {
 
       {/* Add note button */}
       <motion.button
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.05, y: -2 }}
         whileTap={{ scale: 0.95 }}
-        animate={{ boxShadow: ['0 0 10px rgba(200,164,85,0.2)', '0 0 25px rgba(200,164,85,0.4)', '0 0 10px rgba(200,164,85,0.2)'] }}
-        transition={{ boxShadow: { duration: 2, repeat: Infinity } }}
+        animate={{ boxShadow: ['0 0 12px rgba(200,164,85,0.15)', '0 0 28px rgba(200,164,85,0.35)', '0 0 12px rgba(200,164,85,0.15)'] }}
+        transition={{ boxShadow: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' } }}
         onClick={() => setShowAddModal(true)}
-        className="mt-12 flex items-center gap-2.5 px-7 py-3 rounded-full cursor-pointer"
-        style={{ background: 'linear-gradient(135deg, #c8a455, #e8d5a0)' }}
+        className="mt-14 flex items-center gap-2.5 px-8 py-3.5 rounded-full cursor-pointer"
+        style={{
+          background: 'linear-gradient(135deg, #c8a455, #e8d5a0)',
+          boxShadow: '0 4px 16px rgba(200,164,85,0.25)',
+        }}
       >
         <Plus size={18} className="text-bg-primary" />
-        <span className="text-bg-primary font-serif font-semibold text-sm">Add Happy Moment</span>
+        <span className="text-bg-primary font-serif font-semibold text-sm tracking-wide">Add Happy Moment</span>
       </motion.button>
 
       <AddNoteModal
