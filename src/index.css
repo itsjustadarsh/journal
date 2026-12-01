@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Caveat:wght@400..700&family=Inter:wght@300..700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #1a1410;
+  --color-bg-secondary: #2a2018;
+  --color-bg-shelf: #3d2b1a;
+  --color-bg-shelf-light: #5a4230;
+  --color-accent-gold: #c8a455;
+  --color-accent-gold-light: #e8d5a0;
+  --color-accent-gold-dim: #8a7030;
+  --color-text-primary: #f0e6d3;
+  --color-text-secondary: #b8a88a;
+  --color-paper: #f5f0e6;
+  --color-paper-dark: #e8dcc8;
+  --color-paper-lines: #d4c5a9;
+  --color-ink: #2a1810;
+  --color-leather-burgundy: #5c1a1a;
+  --color-leather-navy: #1a2a4a;
+  --color-leather-forest: #1a3a2a;
+  --color-leather-chocolate: #3a2010;
+  --color-leather-black: #1a1a1a;
+  --color-note-gold: #f6d365;
+  --color-note-rose: #f5a3b5;
+  --color-note-sky: #89cff0;
+  --color-note-mint: #98e4c8;
+  --color-note-lavender: #c4b5e0;
+  --color-note-peach: #fcc89b;
+  --color-note-cream: #f5f0e6;
+  --color-glass: rgba(255, 255, 255, 0.08);
+  --color-glass-border: rgba(255, 255, 255, 0.18);
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-handwriting: 'Caveat', cursive;
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --animate-shimmer: shimmer 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { opacity: 0.3; transform: translateX(-100%); }
+  50% { opacity: 0.6; transform: translateX(100%); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(1deg); }
+  66% { transform: translateY(5px) rotate(-1deg); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(200, 164, 85, 0.2); }
+  50% { box-shadow: 0 0 25px rgba(200, 164, 85, 0.4); }
+}
+
+@layer base {
+  html {
+    height: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    font-family: var(--font-serif), Georgia, serif;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-accent-gold-dim); border-radius: 3px; }
+}
+
+/* === Reusable textures === */
+
+.paper-texture {
+  background-color: var(--color-paper);
+  background-image:
+    repeating-linear-gradient(
+      transparent,
+      transparent 31px,
+      var(--color-paper-lines) 31px,
+      var(--color-paper-lines) 32px
+    );
+  background-position: 0 40px;
+}
+
+.paper-texture-plain {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(210, 190, 160, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(190, 170, 140, 0.1) 0%, transparent 40%);
+}
+
+.leather-texture {
+  background-image:
+    radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 60%, rgba(0,0,0,0.1) 0%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+}
+
+.wood-texture {
+  background-color: var(--color-bg-shelf);
+  background-image:
+    repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(0,0,0,0.05) 20px, rgba(0,0,0,0.05) 21px),
+    repeating-linear-gradient(0deg, transparent, transparent 100px, rgba(0,0,0,0.03) 100px, rgba(0,0,0,0.03) 102px),
+    linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 50%, rgba(0,0,0,0.05) 100%);
+}
+
+.glass-effect {
+  background: var(--color-glass);
+  border: 2px solid var(--color-glass-border);
+  backdrop-filter: blur(2px);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-effect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  animation: shimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.gold-text {
+  background: linear-gradient(135deg, #c8a455, #e8d5a0, #c8a455);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dog-ear { position: relative; }
+.dog-ear::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 20px 20px 0;
+  border-color: transparent var(--color-paper-dark) transparent transparent;
+  filter: drop-shadow(-1px 1px 1px rgba(0,0,0,0.1));
+}
