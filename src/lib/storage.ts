@@ -103,3 +103,42 @@ export async function getPiggyBankYears(): Promise<number[]> {
   const years = new Set(notes.map((n) => n.year));
   return Array.from(years).sort((a, b) => b - a);
 }
+
+// Export / Import
+interface ExportData {
+  version: 1;
+  exportedAt: string;
+  journalEntries: JournalEntry[];
+  gratitudeNotes: GratitudeNote[];
+}
+
+export async function exportAllData(): Promise<string> {
+  const journalEntries = await getAllJournalEntries();
+  const gratitudeNotes = await getAllNotes();
+  const data: ExportData = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    journalEntries,
+    gratitudeNotes,
+  };
+  return JSON.stringify(data, null, 2);
+}
+
+export async function importData(json: string): Promise<{ entries: number; notes: number }> {
+  const data: ExportData = JSON.parse(json);
+  if (data.version !== 1) throw new Error('Unsupported export version');
+
+  let entries = 0;
+  let notes = 0;
+
+  for (const entry of data.journalEntries) {
+    await saveJournalEntry(entry);
+    entries++;
+  }
+  for (const note of data.gratitudeNotes) {
+    await saveNote(note);
+    notes++;
+  }
+
+  return { entries, notes };
+}
