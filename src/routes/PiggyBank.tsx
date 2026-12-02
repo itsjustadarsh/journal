@@ -70,13 +70,9 @@ export default function PiggyBank() {
       </div>
 
       {/* Add note button */}
-      <motion.button
-        whileHover={{ scale: 1.05, y: -2 }}
-        whileTap={{ scale: 0.95 }}
-        animate={{ boxShadow: ['0 0 12px rgba(200,164,85,0.15)', '0 0 28px rgba(200,164,85,0.35)', '0 0 12px rgba(200,164,85,0.15)'] }}
-        transition={{ boxShadow: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' } }}
+      <button
         onClick={() => setShowAddModal(true)}
-        className="mt-14 flex items-center gap-2.5 px-8 py-3.5 rounded-full cursor-pointer"
+        className="mt-14 flex items-center gap-2.5 px-8 py-3.5 rounded-full cursor-pointer relative z-10 hover:scale-105 active:scale-95 transition-transform duration-150 glow-pulse-btn"
         style={{
           background: 'linear-gradient(135deg, #c8a455, #e8d5a0)',
           boxShadow: '0 4px 16px rgba(200,164,85,0.25)',
@@ -84,7 +80,7 @@ export default function PiggyBank() {
       >
         <Plus size={18} className="text-bg-primary" />
         <span className="text-bg-primary font-serif font-semibold text-sm tracking-wide">Add Happy Moment</span>
-      </motion.button>
+      </button>
 
       <AddNoteModal
         open={showAddModal}

@@ -143,6 +143,10 @@
   background-clip: text;
 }
 
+.glow-pulse-btn {
+  animation: glow-pulse 2.5s ease-in-out infinite;
+}
+
 .dog-ear { position: relative; }
 .dog-ear::after {
   content: '';
